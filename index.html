@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STREAM EMPIRE — construa seu império</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+<style>
+  :root{
+    --bg-deep:#0a0a10;
+    --bg-panel:#14141d;
+    --bg-panel-2:#1b1b27;
+    --line:#2a2a3a;
+    --purple:#8b5cf6;
+    --purple-dim:#5b3fa8;
+    --green:#2ee6a6;
+    --pink:#ff4f9a;
+    --gold:#ffc857;
+    --red:#e11d48;
+    --text:#eceaf5;
+    --text-dim:#8a8aa3;
+    --text-dimmer:#5f5f75;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(139,92,246,0.12), transparent 45%),
+      radial-gradient(circle at 100% 10%, rgba(46,230,166,0.08), transparent 40%),
+      var(--bg-deep);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:20px;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .display{font-family:'Space Grotesk',sans-serif;}
+
+  .topbar{
+    max-width:1180px;margin:0 auto 18px auto;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .logo{
+    width:38px;height:38px;border-radius:9px;
+    background:linear-gradient(135deg,var(--purple),var(--pink));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk';font-weight:700;font-size:18px;
+    box-shadow:0 0 22px rgba(139,92,246,0.55);
+  }
+  .brand h1{font-family:'Space Grotesk';font-size:20px;margin:0;letter-spacing:0.5px;}
+  .brand .sub{font-size:12px;color:var(--text-dim);margin-top:1px;}
+  .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .title-badge{
+    font-family:'JetBrains Mono';font-size:12px;
+    background:var(--bg-panel-2);border:1px solid var(--line);
+    padding:7px 12px;border-radius:99px;color:var(--gold);
+    display:flex;align-items:center;gap:8px;
+  }
+  .title-badge .lvl-track{
+    width:70px;height:5px;background:#000;border-radius:3px;overflow:hidden;
+  }
+  .title-badge .lvl-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--gold));width:0%;}
+
+  .music-btn{
+    font-family:'JetBrains Mono';font-size:12px;
+    background:var(--bg-panel-2);border:1px solid var(--line);color:var(--text-dim);
+    padding:8px 13px;border-radius:99px;cursor:pointer;
+    display:flex;align-items:center;gap:7px;
+    transition:border-color 0.2s, color 0.2s;
+  }
+  .music-btn:hover{border-color:var(--purple);}
+  .music-btn.on{border-color:var(--green);color:var(--green);}
+  .music-dot{width:6px;height:6px;border-radius:50%;background:var(--text-dimmer);}
+  .music-btn.on .music-dot{background:var(--green);animation:pulse 1s infinite;}
+
+  .grid{
+    max-width:1180px;margin:0 auto;
+    display:grid;grid-template-columns:1.35fr 1fr;gap:16px;
+  }
+  @media (max-width:880px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+  }
+  .panel h2{
+    font-family:'Space Grotesk';font-size:13px;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--text-dim);margin:0 0 12px 0;
+  }
+  .subhead{
+    font-family:'Space Grotesk';font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;
+    color:var(--text-dim);margin:16px 0 8px 0;
+  }
+  .subhead:first-of-type{margin-top:0;}
+
+  .broadcast{
+    position:relative;
+    border-radius:12px;
+    overflow:hidden;
+    aspect-ratio:16/8;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px),
+      linear-gradient(160deg,#1c1730,#0c0c14 65%);
+    border:1px solid var(--line);
+    margin-bottom:14px;
+    transition:box-shadow 0.4s, border-color 0.4s;
+  }
+  .broadcast::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 40%, rgba(139,92,246,0.20), transparent 60%);
+    pointer-events:none;
+  }
+  .broadcast.overlay-tier-1{ box-shadow: 0 0 0 1px var(--purple) inset; }
+  .broadcast.overlay-tier-2{ box-shadow: 0 0 18px rgba(139,92,246,0.35), 0 0 0 1px var(--pink) inset; }
+  .broadcast.overlay-tier-3{ animation: rainbowRing 3s linear infinite; }
+  @keyframes rainbowRing{
+    0%{box-shadow:0 0 22px rgba(139,92,246,0.5), 0 0 0 2px var(--purple) inset;}
+    33%{box-shadow:0 0 22px rgba(255,79,154,0.5), 0 0 0 2px var(--pink) inset;}
+    66%{box-shadow:0 0 22px rgba(255,200,87,0.5), 0 0 0 2px var(--gold) inset;}
+    100%{box-shadow:0 0 22px rgba(139,92,246,0.5), 0 0 0 2px var(--purple) inset;}
+  }
+
+  .light-visual{
+    position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+    width:170px;height:170px;border-radius:50%;
+    filter:blur(20px);
+    opacity:0;
+    transition:opacity 0.5s;
+    pointer-events:none;
+  }
+  .light-visual.tier-1{opacity:0.32;background:radial-gradient(circle, var(--purple), transparent 70%);}
+  .light-visual.tier-2{opacity:0.5;background:radial-gradient(circle, var(--pink), var(--purple) 60%, transparent 75%);}
+  .light-visual.tier-3{opacity:0.75;background:conic-gradient(var(--purple),var(--pink),var(--gold),var(--green),var(--purple));animation:spinGlow 5s linear infinite;}
+  @keyframes spinGlow{ from{transform:translateX(-50%) rotate(0deg);} to{transform:translateX(-50%) rotate(360deg);} }
+
+  .cam-figure{
+    position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+    width:120px;height:120px;
+    opacity:0.9;
+    z-index:2;
+  }
+  .cam-figure .head{
+    width:54px;height:54px;border-radius:50%;
+    background:linear-gradient(160deg,#3a3050,#221c34);
+    margin:0 auto;border:2px solid var(--purple-dim);
+  }
+  .cam-figure .body{
+    width:100px;height:70px;border-radius:50% 50% 0 0;
+    background:linear-gradient(160deg,#2a2440,#171425);
+    margin:-10px auto 0 auto;border:2px solid var(--purple-dim);border-bottom:none;
+  }
+
+  .mic-visual{
+    position:absolute; left:calc(50% + 44px); bottom:38px; z-index:3;
+    font-size:19px; opacity:0; transform:scale(0.8);
+    transition:opacity 0.3s, transform 0.3s;
+  }
+  .mic-visual.tier-1{opacity:1; transform:scale(1);}
+  .mic-visual.tier-2{opacity:1; transform:scale(1.15); filter:drop-shadow(0 0 6px var(--purple));}
+  .mic-visual.tier-3{opacity:1; transform:scale(1.3); filter:drop-shadow(0 0 10px var(--gold)); animation:micGlow 1.6s ease-in-out infinite;}
+  @keyframes micGlow{0%,100%{filter:drop-shadow(0 0 8px var(--gold));} 50%{filter:drop-shadow(0 0 16px var(--gold));}}
+
+  .chair-visual{
+    position:absolute; left:calc(50% - 48px); bottom:4px; z-index:1;
+    font-size:25px; opacity:0; transform:scale(0.8);
+    transition:opacity 0.3s, transform 0.3s;
+  }
+  .chair-visual.tier-1{opacity:0.9; transform:scale(1);}
+  .chair-visual.tier-2{opacity:1; transform:scale(1.1); filter:drop-shadow(0 0 6px var(--pink));}
+  .chair-visual.tier-3{opacity:1; transform:scale(1.25); filter:drop-shadow(0 0 12px var(--gold));}
+
+  .quality-badge{
+    position:absolute; top:40px; left:10px; z-index:3;
+    font-family:'JetBrains Mono'; font-size:10px; letter-spacing:0.5px;
+    padding:3px 8px; border-radius:5px; background:rgba(10,10,16,0.65); border:1px solid var(--line);
+    opacity:0; transition:opacity 0.3s;
+  }
+  .quality-badge.show{opacity:1;}
+  .quality-badge.tier-1{color:var(--text-dim); border-color:var(--line);}
+  .quality-badge.tier-2{color:var(--purple); border-color:var(--purple);}
+  .quality-badge.tier-3{color:var(--gold); border-color:var(--gold); animation:badgePulse 1.6s ease-in-out infinite;}
+  @keyframes badgePulse{0%,100%{box-shadow:0 0 4px var(--gold);}50%{box-shadow:0 0 12px var(--gold);}}
+
+  .live-pill{
+    position:absolute;top:10px;left:10px;z-index:3;
+    background:var(--red);color:#fff;font-weight:700;font-size:11px;
+    padding:4px 9px;border-radius:5px;letter-spacing:1px;
+    display:flex;align-items:center;gap:6px;
+    box-shadow:0 0 14px rgba(225,29,72,0.6);
+  }
+  .live-pill.off{background:#3a3a4a;box-shadow:none;color:var(--text-dim);}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:#fff;}
+  .live-pill:not(.off) .live-dot{animation:pulse 1.1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.25;}}
+
+  .stat-overlay{
+    position:absolute;top:10px;right:10px;z-index:3;
+    background:rgba(10,10,16,0.65);backdrop-filter:blur(3px);
+    border:1px solid var(--line);border-radius:8px;
+    padding:8px 12px;font-family:'JetBrains Mono';font-size:13px;
+    text-align:right;line-height:1.5;
+  }
+  .stat-overlay b{color:var(--green);}
+  #ovTheme{font-size:11px;color:var(--pink);margin-top:2px;}
+
+  .energy-wrap{
+    position:absolute;left:10px;right:10px;bottom:10px;z-index:3;
+  }
+  .energy-label{font-size:10px;color:var(--text-dim);margin-bottom:3px;font-family:'JetBrains Mono';display:flex;justify-content:space-between;}
+  .energy-track{height:7px;border-radius:4px;background:rgba(0,0,0,0.5);overflow:hidden;border:1px solid var(--line);}
+  .energy-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));width:100%;transition:width 0.4s;}
+
+  .monet-banner{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--bg-panel-2);border:1px solid var(--line);border-radius:10px;
+    padding:9px 12px;margin-bottom:8px;font-size:12.5px;
+  }
+  .monet-banner.locked{color:var(--text-dim);}
+  .monet-banner.unlocked{border-color:var(--green);color:var(--green);}
+  .monet-banner .track{width:110px;height:6px;border-radius:4px;background:#000;overflow:hidden;border:1px solid var(--line);flex-shrink:0;}
+  .monet-banner .fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--green));width:0%;}
+
+  .boost-tag{font-family:'JetBrains Mono';font-size:11.5px;color:var(--gold);margin:0 0 12px 2px;display:none;}
+
+  .theme-picker{margin-bottom:14px;}
+  .theme-label{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:7px;font-family:'Space Grotesk';}
+  .theme-cards{display:flex;gap:8px;flex-wrap:wrap;}
+  .theme-card{
+    flex:1;min-width:110px;
+    background:var(--bg-panel-2);border:1px solid var(--line);border-radius:9px;
+    padding:8px 10px;cursor:pointer;text-align:center;
+    transition:border-color 0.2s, transform 0.15s;
+  }
+  .theme-card:hover{border-color:var(--purple-dim);}
+  .theme-card.selected{border-color:var(--purple);box-shadow:0 0 0 1px var(--purple);}
+  .theme-card.locked{opacity:0.45;cursor:not-allowed;}
+  .theme-card .ticon{font-size:18px;}
+  .theme-card .tname{font-family:'Space Grotesk';font-weight:700;font-size:11.5px;margin-top:3px;}
+
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+  @media (max-width:520px){ .stats-row{grid-template-columns:repeat(2,1fr);} }
+  .stat-box{
+    background:var(--bg-panel-2);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;
+  }
+  .stat-box .lbl{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.6px;}
+  .stat-box .val{font-family:'JetBrains Mono';font-size:19px;font-weight:700;margin-top:2px;}
+  .val.money{color:var(--green);}
+  .val.followers{color:var(--purple);}
+  .val.viewers{color:var(--pink);}
+  .val.rpm{color:var(--gold);font-size:15px;}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;}
+  button{
+    font-family:'Space Grotesk';font-weight:700;font-size:14px;
+    border:none;border-radius:10px;cursor:pointer;
+    padding:14px 18px;letter-spacing:0.3px;
+    transition:transform 0.12s, filter 0.12s;
+  }
+  button:active{transform:scale(0.97);}
+  button:disabled{opacity:0.4;cursor:not-allowed;}
+  .btn-primary{
+    flex:1.3;min-width:160px;background:linear-gradient(135deg,var(--purple),#c084fc);color:#fff;
+    box-shadow:0 6px 18px rgba(139,92,246,0.35);
+  }
+  .btn-primary.live-state{background:linear-gradient(135deg,#e11d48,#fb7185);box-shadow:0 6px 18px rgba(225,29,72,0.35);}
+  .btn-primary:hover:not(:disabled){filter:brightness(1.08);}
+  .btn-secondary{
+    flex:1;min-width:140px;background:var(--bg-panel-2);color:var(--text);border:1px solid var(--line);
+  }
+  .btn-secondary:hover:not(:disabled){border-color:var(--purple);}
+  .btn-energy{
+    flex:1;min-width:140px;background:var(--bg-panel-2);color:var(--gold);border:1px solid var(--line);
+  }
+  .btn-energy:hover:not(:disabled){border-color:var(--gold);}
+
+  .chat-panel{display:flex;flex-direction:column;height:100%;}
+  .chat-feed{
+    flex:1;overflow-y:auto;
+    display:flex;flex-direction:column;gap:7px;
+    padding-right:4px;
+    max-height:420px;
+    min-height:420px;
+  }
+  .chat-feed::-webkit-scrollbar{width:6px;}
+  .chat-feed::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px;}
+  .chat-msg{font-family:'JetBrains Mono';font-size:12.5px;line-height:1.5;animation:slideIn 0.25s ease;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+  .chat-msg .user{font-weight:700;}
+  .chat-msg.system{color:var(--text-dimmer);font-style:italic;}
+  .chat-msg.donation{background:rgba(46,230,166,0.09);border-left:3px solid var(--green);padding:5px 8px;border-radius:4px;}
+  .chat-msg.sub{background:rgba(139,92,246,0.10);border-left:3px solid var(--purple);padding:5px 8px;border-radius:4px;}
+  .chat-msg.troll{color:#ff8a8a;}
+  .chat-msg.event-good{background:rgba(255,200,87,0.10);border-left:3px solid var(--gold);padding:5px 8px;border-radius:4px;}
+  .chat-msg.event-bad{background:rgba(225,29,72,0.09);border-left:3px solid var(--red);padding:5px 8px;border-radius:4px;}
+  .chat-empty{color:var(--text-dimmer);font-size:13px;text-align:center;margin-top:40px;font-family:'JetBrains Mono';}
+
+  .offers-panel{max-width:1180px;margin:16px auto 0 auto;}
+  .offer-card{
+    border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+    background:var(--bg-panel-2);display:flex;flex-direction:column;gap:8px;
+  }
+  .offer-card.tier-pequena{border-left:4px solid var(--text-dim);}
+  .offer-card.tier-media{border-left:4px solid var(--purple);}
+  .offer-card.tier-grande{border-left:4px solid var(--pink);}
+  .offer-card.tier-exclusiva{border-left:4px solid var(--gold);}
+  .offer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .offer-brand{font-family:'Space Grotesk';font-weight:700;font-size:15px;}
+  .offer-tier{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.5px;}
+  .offer-timer{font-family:'JetBrains Mono';font-size:12px;color:var(--text-dim);background:rgba(0,0,0,0.35);padding:3px 8px;border-radius:6px;white-space:nowrap;}
+  .offer-reward{font-family:'JetBrains Mono';font-size:13px;color:var(--green);}
+  .offer-actions{display:flex;gap:8px;}
+  .offer-actions button{flex:1;padding:9px;font-size:12.5px;}
+  .btn-accept{background:linear-gradient(135deg,var(--green),#1fbd8a);color:#07281e;}
+  .btn-decline{background:var(--bg-panel);border:1px solid var(--line);color:var(--text);}
+  .offer-empty{color:var(--text-dimmer);font-size:13px;font-family:'JetBrains Mono';text-align:center;padding:10px 0;}
+
+  .shop{max-width:1180px;margin:16px auto 0 auto;}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;}
+  .item{
+    background:var(--bg-panel-2);border:1px solid var(--line);border-radius:10px;
+    padding:12px;display:flex;flex-direction:column;gap:6px;
+  }
+  .item.locked{opacity:0.55;}
+  .item .top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;}
+  .item .name{font-family:'Space Grotesk';font-weight:700;font-size:13.5px;}
+  .item .lvl{font-family:'JetBrains Mono';font-size:11px;color:var(--text-dim);}
+  .item .desc{font-size:11.5px;color:var(--text-dim);min-height:28px;}
+  .item button{width:100%;padding:8px;font-size:12.5px;}
+
+  .toast-wrap{position:fixed;top:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:50;max-width:300px;}
+  .toast{
+    background:var(--bg-panel-2);border:1px solid var(--purple);border-radius:10px;
+    padding:10px 14px;font-size:13px;max-width:280px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.5);
+    animation:toastIn 0.3s ease, toastOut 0.4s ease 4.6s forwards;
+  }
+  .toast.bad{border-color:var(--red);}
+  .toast.good{border-color:var(--green);}
+  @keyframes toastIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(30px);}}
+  .toast b{color:var(--gold);}
+
+  footer{max-width:1180px;margin:20px auto 0 auto;color:var(--text-dimmer);font-size:11.5px;text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">S</div>
+    <div>
+      <h1>STREAM EMPIRE</h1>
+      <div class="sub">do quarto bagunçado até virar um império</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="music-btn" id="musicBtn"><span class="music-dot"></span><span id="musicBtnText">🎵 Música: Off</span></button>
+    <div class="title-badge">
+      <span id="titleLabel">Iniciante</span>
+      <div class="lvl-track"><div class="lvl-fill" id="lvlFill"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2>Transmissão</h2>
+    <div class="broadcast">
+      <div class="live-pill off" id="livePill"><span class="live-dot"></span><span id="liveText">OFFLINE</span></div>
+      <div class="stat-overlay">
+        👁 <b id="ovViewers">0</b> ao vivo<br>
+        ⏱ <span id="ovTimer">00:00</span>
+        <div id="ovTheme"></div>
+        <div id="ovPc" style="display:none;margin-top:4px;font-size:11px;color:var(--gold);"></div>
+      </div>
+      <div class="light-visual" id="lightVisual"></div>
+      <div class="cam-figure"><div class="head"></div><div class="body"></div></div>
+      <div class="mic-visual" id="micVisual"></div>
+      <div class="chair-visual" id="chairVisual"></div>
+      <div class="quality-badge" id="qualityBadge"></div>
+      <div class="energy-wrap">
+        <div class="energy-label"><span>ENERGIA</span><span id="energyPct">100%</span></div>
+        <div class="energy-track"><div class="energy-fill" id="energyFill"></div></div>
+      </div>
+    </div>
+
+    <div class="theme-picker">
+      <div class="theme-label">Tema da live de hoje:</div>
+      <div class="theme-cards" id="themeCards"></div>
+    </div>
+
+    <div class="monet-banner locked" id="monetBanner">
+      <span id="monetText">🔒 Monetização bloqueada — chegue a 500 seguidores</span>
+      <div class="track"><div class="fill" id="monetFill"></div></div>
+    </div>
+    <div class="boost-tag" id="boostTag"></div>
+
+    <div class="stats-row">
+      <div class="stat-box"><div class="lbl">Dinheiro</div><div class="val money" id="statMoney">R$ 0</div></div>
+      <div class="stat-box"><div class="lbl">Seguidores</div><div class="val followers" id="statFollowers">0</div></div>
+      <div class="stat-box"><div class="lbl">Viewers agora</div><div class="val viewers" id="statViewers">0</div></div>
+      <div class="stat-box"><div class="lbl">R$ por 1000 views</div><div class="val rpm" id="statRpm">bloqueado</div></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" id="goLiveBtn">▶ Ficar ao vivo</button>
+      <button class="btn-secondary" id="interactBtn" disabled>💬 Interagir com o chat</button>
+      <button class="btn-energy" id="rechargeBtn">🥤 Recarga Rápida — R$25</button>
+    </div>
+  </div>
+
+  <div class="panel chat-panel">
+    <h2>Chat ao vivo</h2>
+    <div class="chat-feed" id="chatFeed">
+      <div class="chat-empty" id="chatEmpty">O chat está quieto. Fique ao vivo pra ver as mensagens aparecerem aqui.</div>
+    </div>
+  </div>
+</div>
+
+<div class="offers-panel panel">
+  <h2>Parcerias & Patrocínios</h2>
+  <div id="offerWrap"><div class="offer-empty">Nenhuma proposta no momento — continue crescendo, marcas vão te notar.</div></div>
+</div>
+
+<div class="shop panel">
+  <h2>Loja</h2>
+  <div class="subhead">Equipamento de Streamer</div>
+  <div class="shop-grid" id="shopGridStreamer"></div>
+  <div class="subhead">Império & Negócios</div>
+  <div class="shop-grid" id="shopGridEmpire"></div>
+</div>
+
+<footer>Progresso salvo apenas nesta sessão do navegador — atualizar a página reinicia a carreira.</footer>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function(){
+  const MONETIZATION_THRESHOLD = 500;
+
+  const state = {
+    money: 0,
+    followers: 0,
+    viewers: 0,
+    energy: 100,
+    maxEnergy: 100,
+    isLive: false,
+    streamSeconds: 0,
+    followerAccum: 0,
+    pendingOffer: null,
+    offerCooldown: 10,
+    moneyMultiplierStreams: 0,
+    rechargeCooldown: 0,
+    currentTheme: null,
+    equip: { mic:0, cam:0, light:0, pc:0, chair:0, overlay:0, editor:0, agent:0, drink:0,
+              studio:0, social:0, pr:0, infra:0, merch:0, investor:0 }
+  };
+
+  const titles = [
+    {min:0, name:'Iniciante'},
+    {min:100, name:'Streamer Casual'},
+    {min:500, name:'Streamer em Ascensão'},
+    {min:2000, name:'Streamer Parceiro'},
+    {min:10000, name:'Streamer Verificado'},
+    {min:50000, name:'Streamer Famoso'},
+    {min:200000, name:'Lenda da Live'}
+  ];
+
+  const themes = [
+    { key:'gameplay', name:'Gameplay', icon:'🎮', desc:'Cresce viewers rápido, mas gasta mais energia.', viewerMult:1.5, energyMult:1.3, conversionMult:0.9, moneyMult:1.0 },
+    { key:'chat', name:'Papo com o Chat', icon:'💬', desc:'Menos viewers novos, mas converte muito melhor em fãs fiéis.', viewerMult:0.7, energyMult:0.75, conversionMult:1.5, moneyMult:0.9 },
+    { key:'arte', name:'Arte & Criação', icon:'🎨', desc:'Público mais disposto a doar e pagar por comissões.', viewerMult:0.9, energyMult:0.9, conversionMult:1.0, moneyMult:1.4 },
+    { key:'musica', name:'Música ao Vivo', icon:'🎵', desc:'Chuva de doações mais frequente.', viewerMult:1.0, energyMult:1.0, conversionMult:1.1, moneyMult:1.2 },
+    { key:'culinaria', name:'Culinária', icon:'🍳', desc:'Equilibrado, com boas chances de virar notícia.', viewerMult:1.0, energyMult:1.0, conversionMult:1.1, moneyMult:1.0 }
+  ];
+
+  const items = [
+    { key:'mic', name:'Microfone', icon:'🎙️', base:40, desc:'Reduz gasto de energia por minuto ao vivo.', max:5, category:'streamer' },
+    { key:'cam', name:'Webcam', icon:'📷', base:60, desc:'Aumenta o crescimento de viewers e melhora a qualidade da imagem.', max:5, category:'streamer' },
+    { key:'light', name:'Iluminação', icon:'💡', base:90, desc:'Melhora a conversão de viewers em seguidores.', max:5, category:'streamer' },
+    { key:'pc', name:'PC Gamer', icon:'🖥️', base:150, desc:'Aumenta o valor de cada view (depois de monetizar).', max:5, category:'streamer' },
+    { key:'chair', name:'Cadeira Gamer', icon:'🪑', base:80, desc:'Aumenta sua energia máxima.', max:5, category:'streamer' },
+    { key:'overlay', name:'Overlay Personalizado', icon:'✨', base:200, desc:'Aumenta a chance de clipes viralizarem.', max:5, category:'streamer' },
+    { key:'editor', name:'Editor de Clipes', icon:'🎬', base:250, desc:'Mais clipes cortados = mais chance de evento viral.', max:5, category:'streamer' },
+    { key:'agent', name:'Empresário(a)', icon:'💼', base:350, desc:'Aumenta a chance e o valor de patrocínios espontâneos (500+ seguidores).', max:5, category:'streamer' },
+    { key:'drink', name:'Suplementos Energéticos', icon:'🥤', base:120, desc:'Recupera energia offline mais rápido e melhora a Recarga Rápida.', max:5, category:'streamer' },
+
+    { key:'studio', name:'Estúdio Próprio', icon:'🏢', base:500, desc:'Gera dinheiro passivo mesmo offline e ajuda os viewers a crescerem.', max:5, category:'empire' },
+    { key:'social', name:'Equipe de Social Media', icon:'📣', base:400, desc:'Seus seguidores crescem sozinhos aos poucos, mesmo offline.', max:5, category:'empire' },
+    { key:'pr', name:'Assessoria de Imprensa', icon:'🗞️', base:650, desc:'Aumenta a frequência e o nível das propostas de parceria.', max:5, category:'empire' },
+    { key:'infra', name:'Infraestrutura Anti-Queda', icon:'🛰️', base:450, desc:'Reduz problemas técnicos e economiza energia.', max:5, category:'empire' },
+    { key:'merch', name:'Linha de Roupas Própria', icon:'👕', base:750, desc:'Renda passiva que cresce junto com sua base de fãs.', max:5, category:'empire' },
+    { key:'investor', name:'Sócio Investidor', icon:'🧑‍💼', base:1000, desc:'Aumenta o valor dos patrocínios e das parcerias fechadas.', max:5, category:'empire' },
+  ];
+
+  const chatNames = ['xX_Kayo_Xx','Marina_Games','pedro.br','luluzinha','TrollMaster99','viihh_','GG_Roberto','ana.stream','zeca_top','fofoca_geral','byte_lord','Carla_Vibes','nina_plays','tio_do_pave'];
+  const normalMsgs = [
+    'kkkkkkk isso foi épico','poggers 🔥','joga aquele mapa de novo','presença',
+    'primeira vez aqui, mto bom o setup','sofrência total','GGWP','alguem mais de sp?',
+    'sua camera ta linda hj','faz sentido','kkkkkk','vamo que vamo','esse overlay ficou show'
+  ];
+  const trollMsgs = [
+    'isso ta muito ruim, desliga','que jogo mais chato','primeira live e ja errando td','bot bot bot'
+  ];
+
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString('pt-BR');
+  const money = n => 'R$ ' + fmt(n);
+  const rnd = (a,b) => a + Math.random()*(b-a);
+  function tier(lvl){ if(lvl<=0) return 0; if(lvl<=2) return 1; if(lvl<=4) return 2; return 3; }
+
+  state.currentTheme = themes[0];
+
+  function equipCost(item){
+    const lvl = state.equip[item.key];
+    return Math.round(item.base * Math.pow(1.65, lvl));
+  }
+
+  function isMonetized(){ return state.followers >= MONETIZATION_THRESHOLD; }
+
+  function currentTitle(){
+    let t = titles[0];
+    for(const x of titles){ if(state.followers >= x.min) t = x; }
+    return t;
+  }
+  function nextTitle(){
+    for(const x of titles){ if(state.followers < x.min) return x; }
+    return null;
+  }
+
+  function toast(html, kind){
+    const wrap = $('toastWrap');
+    const d = document.createElement('div');
+    d.className = 'toast' + (kind ? ' '+kind : '');
+    d.innerHTML = html;
+    wrap.appendChild(d);
+    setTimeout(()=> d.remove(), 5200);
+  }
+
+  function pushChat(html, cls){
+    const feed = $('chatFeed');
+    const empty = $('chatEmpty');
+    if(empty) empty.remove();
+    const d = document.createElement('div');
+    d.className = 'chat-msg' + (cls ? ' '+cls : '');
+    d.innerHTML = html;
+    feed.appendChild(d);
+    while(feed.children.length > 70) feed.removeChild(feed.firstChild);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  function nameColor(seed){
+    const colors = ['#8b5cf6','#2ee6a6','#ff4f9a','#ffc857','#60a5fa','#f97316'];
+    let h=0; for(const c of seed) h += c.charCodeAt(0);
+    return colors[h % colors.length];
+  }
+  function randomName(){ return chatNames[Math.floor(Math.random()*chatNames.length)]; }
+
+  let wasMonetized = false;
+
+  // ---------------- multipliers ----------------
+  function mult(){
+    const th = state.currentTheme;
+    return {
+      energyDrain: Math.max(0.3, (1 - state.equip.mic*0.14 - state.equip.infra*0.05) * th.energyMult),
+      viewerGrowth: (1 + state.equip.cam*0.35 + state.equip.studio*0.05) * th.viewerMult,
+      conversion: (0.14 + state.equip.light*0.045) * th.conversionMult,
+      moneyPerViewer: (0.9 + state.equip.pc*0.55) * th.moneyMult,
+      viralChance: 0.03 + state.equip.overlay*0.02 + state.equip.editor*0.015,
+      sponsorMult: 1 + state.equip.agent*0.45 + state.equip.investor*0.35,
+      techWeightMult: Math.max(0.25, 1 - state.equip.infra*0.15),
+      offerRewardMult: 1 + state.equip.investor*0.25,
+      passiveMoneyPerTick: state.equip.studio*0.6 + state.equip.merch*(state.followers*0.0005),
+      passiveFollowerPerTick: state.equip.social*0.03,
+      themeMoneyMult: th.moneyMult
+    };
+  }
+
+  // ---------------- background music (Tone.js) ----------------
+  let musicOn = false;
+  let musicReady = false;
+  let synthPad, synthArp, hat, chordIndex = 0;
+  const chords = [['C4','E4','G4','B4'], ['A3','C4','E4','G4'], ['F3','A3','C4','E4'], ['G3','B3','D4','F4']];
+
+  function setupMusic(){
+    if(musicReady) return;
+    synthPad = new Tone.PolySynth(Tone.Synth, { oscillator:{type:'sine'}, envelope:{attack:0.8,decay:0.3,sustain:0.4,release:1.5} }).toDestination();
+    synthPad.volume.value = -16;
+    synthArp = new Tone.Synth({oscillator:{type:'triangle'}, envelope:{attack:0.02,decay:0.2,sustain:0.1,release:0.3}}).toDestination();
+    synthArp.volume.value = -20;
+    hat = new Tone.MetalSynth({envelope:{attack:0.001,decay:0.05,release:0.01}, harmonicity:5.1, modulationIndex:32, resonance:4000, octaves:1.5}).toDestination();
+    hat.volume.value = -32;
+
+    new Tone.Loop(time=>{
+      const chord = chords[chordIndex % chords.length];
+      synthPad.triggerAttackRelease(chord, '2n', time);
+      chordIndex++;
+    }, '2m').start(0);
+
+    new Tone.Loop(time=>{
+      const chord = chords[chordIndex % chords.length];
+      const note = chord[Math.floor(Math.random()*chord.length)];
+      synthArp.triggerAttackRelease(note, '8n', time);
+    }, '4n').start(0);
+
+    new Tone.Loop(time=>{
+      if(Math.random() < 0.55) hat.triggerAttackRelease('16n', time);
+    }, '8n').start(0);
+
+    Tone.Transport.bpm.value = 78;
+    musicReady = true;
+  }
+
+  async function toggleMusic(){
+    setupMusic();
+    if(!musicOn){
+      await Tone.start();
+      Tone.Transport.start();
+      musicOn = true;
+    } else {
+      Tone.Transport.pause();
+      musicOn = false;
+    }
+    $('musicBtn').classList.toggle('on', musicOn);
+    $('musicBtnText').textContent = musicOn ? '🎵 Música: On' : '🎵 Música: Off';
+  }
+  $('musicBtn').addEventListener('click', toggleMusic);
+
+  // ---------------- theme picker ----------------
+  function renderThemeCards(){
+    const wrap = $('themeCards');
+    wrap.innerHTML = '';
+    themes.forEach(th=>{
+      const el = document.createElement('div');
+      const selected = state.currentTheme.key === th.key;
+      el.className = 'theme-card' + (selected ? ' selected' : '') + (state.isLive ? ' locked' : '');
+      el.title = th.desc;
+      el.innerHTML = `<div class="ticon">${th.icon}</div><div class="tname">${th.name}</div>`;
+      if(!state.isLive){
+        el.addEventListener('click', ()=>{
+          state.currentTheme = th;
+          renderThemeCards();
+          render();
+        });
+      }
+      wrap.appendChild(el);
+    });
+  }
+
+  // ---------------- rendering ----------------
+  function render(){
+    $('statMoney').textContent = money(state.money);
+    $('statFollowers').textContent = fmt(state.followers);
+    $('statViewers').textContent = fmt(state.viewers);
+    $('ovViewers').textContent = fmt(state.viewers);
+    $('ovTheme').textContent = state.currentTheme.icon + ' ' + state.currentTheme.name;
+
+    const mins = Math.floor(state.streamSeconds/60).toString().padStart(2,'0');
+    const secs = Math.floor(state.streamSeconds%60).toString().padStart(2,'0');
+    $('ovTimer').textContent = mins+':'+secs;
+
+    $('energyFill').style.width = state.energy + '%';
+    $('energyPct').textContent = Math.round(state.energy) + '%';
+    if(state.energy < 25){ $('energyFill').style.background = 'linear-gradient(90deg,#e11d48,#ff8a8a)'; }
+    else { $('energyFill').style.background = 'linear-gradient(90deg,var(--green),var(--gold))'; }
+
+    const t = currentTitle();
+    $('titleLabel').textContent = t.name;
+    const nt = nextTitle();
+    if(nt){
+      const span = nt.min - t.min;
+      const prog = Math.min(100, ((state.followers - t.min)/span)*100);
+      $('lvlFill').style.width = prog + '%';
+    } else {
+      $('lvlFill').style.width = '100%';
+    }
+
+    const monetized = isMonetized();
+    const banner = $('monetBanner');
+    banner.classList.toggle('locked', !monetized);
+    banner.classList.toggle('unlocked', monetized);
+    if(monetized){
+      $('monetText').textContent = '🔓 Monetização ativa — você ganha % das views em dinheiro';
+      $('monetFill').style.width = '100%';
+      $('statRpm').textContent = money(mult().moneyPerViewer) + '/1k';
+    } else {
+      const prog = Math.min(100, (state.followers/MONETIZATION_THRESHOLD)*100);
+      $('monetText').textContent = `🔒 Monetização bloqueada — ${fmt(state.followers)}/${MONETIZATION_THRESHOLD} seguidores`;
+      $('monetFill').style.width = prog + '%';
+      $('statRpm').textContent = 'bloqueado';
+    }
+    if(monetized && !wasMonetized){
+      wasMonetized = true;
+      toast('🎉 <b>Monetização liberada!</b> Agora suas views viram dinheiro de verdade.', 'good');
+      pushChat('<span class="system">— monetização ativada: bem-vindo(a) ao programa de parceiros —</span>', 'system');
+    }
+
+    const boostTag = $('boostTag');
+    if(state.moneyMultiplierStreams > 0){
+      boostTag.style.display = 'block';
+      boostTag.textContent = `⚡ Parceria ativa: próximas ${state.moneyMultiplierStreams} stream(s) pagam x1.5`;
+    } else {
+      boostTag.style.display = 'none';
+    }
+
+    $('livePill').classList.toggle('off', !state.isLive);
+    $('liveText').textContent = state.isLive ? 'AO VIVO' : 'OFFLINE';
+    $('goLiveBtn').classList.toggle('live-state', state.isLive);
+    $('goLiveBtn').textContent = state.isLive ? '⏹ Encerrar stream' : '▶ Ficar ao vivo';
+    $('interactBtn').disabled = !state.isLive || state.energy < 5;
+
+    if(state.rechargeCooldown > 0){
+      $('rechargeBtn').disabled = true;
+      $('rechargeBtn').textContent = `🥤 Recarregando... ${state.rechargeCooldown}s`;
+    } else if(state.energy >= state.maxEnergy){
+      $('rechargeBtn').disabled = true;
+      $('rechargeBtn').textContent = '🥤 Energia cheia';
+    } else if(state.money < 25){
+      $('rechargeBtn').disabled = true;
+      $('rechargeBtn').textContent = '🥤 Recarga Rápida — R$25';
+    } else {
+      $('rechargeBtn').disabled = false;
+      $('rechargeBtn').textContent = '🥤 Recarga Rápida — R$25';
+    }
+
+    // ---- visual gear tied to broadcast preview ----
+    const micT = tier(state.equip.mic);
+    const micEl = $('micVisual');
+    micEl.className = 'mic-visual' + (micT>0?' tier-'+micT:'');
+    micEl.textContent = micT===0 ? '' : (micT===3 ? '🎙️' : '🎤');
+
+    const chairT = tier(state.equip.chair);
+    const chairEl = $('chairVisual');
+    chairEl.className = 'chair-visual' + (chairT>0?' tier-'+chairT:'');
+    chairEl.textContent = chairT===0 ? '' : (chairT===3 ? '👑' : '🪑');
+
+    const lightT = tier(state.equip.light);
+    $('lightVisual').className = 'light-visual' + (lightT>0?' tier-'+lightT:'');
+
+    const camT = tier(state.equip.cam);
+    const camLabels = {0:'',1:'📷 HD 720p',2:'📷 Full HD 1080p',3:'📷 4K STUDIO'};
+    const qb = $('qualityBadge');
+    qb.textContent = camLabels[camT];
+    qb.className = 'quality-badge' + (camT>0 ? ' show tier-'+camT : '');
+
+    const pcT = tier(state.equip.pc);
+    const pcLabels = {0:'',1:'💻 PC Básico',2:'💻 PC Avançado',3:'💻 PC Insano'};
+    const ovPc = $('ovPc');
+    ovPc.textContent = pcLabels[pcT];
+    ovPc.style.display = pcT>0 ? 'block' : 'none';
+
+    const overlayT = tier(state.equip.overlay);
+    const broadcastEl = document.querySelector('.broadcast');
+    broadcastEl.className = 'broadcast' + (overlayT>0 ? ' overlay-tier-'+overlayT : '');
+
+    renderThemeCards();
+    renderOffers();
+    renderShop();
+  }
+
+  function renderShop(){
+    const gridS = $('shopGridStreamer');
+    const gridE = $('shopGridEmpire');
+    gridS.innerHTML = '';
+    gridE.innerHTML = '';
+    items.forEach(item=>{
+      const lvl = state.equip[item.key];
+      const maxed = lvl >= item.max;
+      const cost = equipCost(item);
+      const gated = item.key === 'agent' && !isMonetized();
+      const el = document.createElement('div');
+      el.className = 'item' + (gated ? ' locked' : '');
+      el.innerHTML = `
+        <div class="top">
+          <div class="name">${item.icon} ${item.name}</div>
+          <div class="lvl">Nv ${lvl}/${item.max}</div>
+        </div>
+        <div class="desc">${item.desc}</div>
+        <button data-key="${item.key}" ${maxed || state.money < cost ? 'disabled' : ''}>
+          ${maxed ? 'Máximo' : 'Comprar — ' + money(cost)}
+        </button>
+      `;
+      (item.category === 'empire' ? gridE : gridS).appendChild(el);
+    });
+    document.querySelectorAll('.shop-grid button').forEach(btn=>{
+      btn.addEventListener('click', ()=> buyItem(btn.dataset.key));
+    });
+  }
+
+  function buyItem(key){
+    const item = items.find(i=>i.key===key);
+    const cost = equipCost(item);
+    if(state.equip[key] >= item.max || state.money < cost) return;
+    state.money -= cost;
+    state.equip[key]++;
+    if(key==='chair'){ state.maxEnergy = 100 + state.equip.chair*20; }
+    toast(`Upgrade comprado: <b>${item.name} Nv ${state.equip[key]}</b>`);
+    render();
+  }
+
+  // ---------------- quick energy recharge ----------------
+  function quickRecharge(){
+    const cost = 25;
+    if(state.rechargeCooldown > 0) return;
+    if(state.energy >= state.maxEnergy){ toast('Sua energia já está cheia.'); return; }
+    if(state.money < cost){ toast('Sem dinheiro suficiente pra recarga rápida.', 'bad'); return; }
+    state.money -= cost;
+    const gain = 30 + state.equip.drink*4;
+    state.energy = Math.min(state.maxEnergy, state.energy + gain);
+    state.rechargeCooldown = Math.max(6, 15 - state.equip.drink*1.5);
+    pushChat('<span class="system">🥤 Você tomou um energético e sentiu a disposição voltar</span>', 'system');
+    render();
+  }
+  $('rechargeBtn').addEventListener('click', quickRecharge);
+
+  // ---------------- partnerships / offers ----------------
+  const brandPool = {
+    pequena: ['Pizzaria do Zé','Loja Trend Vibes','Barbearia Estilo','Doceria da Vó Lu'],
+    media: ['EnergyMax Drinks','GearZone Periféricos','SnackBox Lanches','TechWear Gamer'],
+    grande: ['VoltCola Internacional','HyperFoot Tênis','NeoPhone Celulares','TurboEnergy Global'],
+    exclusiva: ['StreamHub Platform','MegaLive Exclusive','GlobalCast Network']
+  };
+  const rewardRange = { pequena:[40,150], media:[250,700], grande:[1800,5000], exclusiva:[15000,35000] };
+  const followerBonusRange = { pequena:[0,5], media:[10,40], grande:[100,400], exclusiva:[1000,4000] };
+  const boostStreamsByTier = { pequena:0, media:0, grande:2, exclusiva:4 };
+  const tierLabels = { pequena:'Marca Local', media:'Marca Média', grande:'Grande Marca', exclusiva:'Contrato Exclusivo' };
+
+  function generateOffer(){
+    const eligible = ['pequena'];
+    if(state.followers>=1000) eligible.push('media');
+    if(state.followers>=10000) eligible.push('grande');
+    if(state.followers>=50000) eligible.push('exclusiva');
+
+    const prWeight = state.equip.pr;
+    const weights = eligible.map((t,i)=> 1 + i*prWeight*0.5);
+    const total = weights.reduce((a,b)=>a+b,0);
+    let r = Math.random()*total;
+    let tierKey = eligible[eligible.length-1];
+    for(let i=0;i<eligible.length;i++){ if(r<weights[i]){ tierKey=eligible[i]; break;} r-=weights[i]; }
+
+    const brand = brandPool[tierKey][Math.floor(Math.random()*brandPool[tierKey].length)];
+    const [rmin,rmax] = rewardRange[tierKey];
+    const reward = Math.round(rnd(rmin,rmax) * mult().offerRewardMult);
+    const [fmin,fmax] = followerBonusRange[tierKey];
+    const followerBonus = Math.round(rnd(fmin,fmax));
+
+    state.pendingOffer = {
+      tier: tierKey, brand, reward, followerBonus,
+      boostStreams: boostStreamsByTier[tierKey],
+      expiresIn: 40
+    };
+    toast(`📨 Nova proposta de parceria: <b>${brand}</b>`, 'good');
+    pushChat(`<span class="system">📨 ${brand} entrou em contato querendo fechar parceria com você.</span>`, 'system');
+  }
+
+  function tickOffers(){
+    if(state.pendingOffer){
+      state.pendingOffer.expiresIn--;
+      if(state.pendingOffer.expiresIn <= 0){
+        const o = state.pendingOffer;
+        pushChat(`<span class="system">⌛ A proposta de ${o.brand} expirou.</span>`, 'system');
+        state.pendingOffer = null;
+        state.offerCooldown = 20;
+      }
+      return;
+    }
+    if(state.offerCooldown > 0){ state.offerCooldown--; return; }
+    const chance = 0.03 + state.equip.pr*0.015;
+    if(Math.random() < chance){ generateOffer(); }
+  }
+
+  function acceptOffer(){
+    const o = state.pendingOffer; if(!o) return;
+    state.money += o.reward;
+    state.followers += o.followerBonus;
+    if(o.boostStreams>0) state.moneyMultiplierStreams += o.boostStreams;
+    toast(`✅ Parceria fechada com <b>${o.brand}</b>! +${money(o.reward)}${o.followerBonus? ' e +'+fmt(o.followerBonus)+' seguidores':''}`, 'good');
+    pushChat(`<span class="system">✅ Parceria fechada com ${o.brand}.</span>`, 'event-good');
+    state.pendingOffer = null;
+    state.offerCooldown = 25;
+    checkTitleUp();
+    render();
+  }
+
+  function declineOffer(){
+    const o = state.pendingOffer; if(!o) return;
+    toast(`Você recusou a parceria com ${o.brand}.`);
+    pushChat(`<span class="system">Você recusou a proposta de ${o.brand}.</span>`, 'system');
+    state.pendingOffer = null;
+    state.offerCooldown = 15;
+    render();
+  }
+
+  function renderOffers(){
+    const wrap = $('offerWrap');
+    if(state.pendingOffer){
+      const o = state.pendingOffer;
+      wrap.innerHTML = `
+        <div class="offer-card tier-${o.tier}">
+          <div class="offer-top">
+            <div>
+              <div class="offer-brand">${o.brand}</div>
+              <div class="offer-tier">${tierLabels[o.tier]}</div>
+            </div>
+            <div class="offer-timer">${o.expiresIn}s</div>
+          </div>
+          <div class="offer-reward">💰 ${money(o.reward)}${o.followerBonus? ' · +'+fmt(o.followerBonus)+' seguidores':''}${o.boostStreams? ' · x1.5 na próxima(s) '+o.boostStreams+' stream(s)':''}</div>
+          <div class="offer-actions">
+            <button class="btn-accept" id="offerAccept">Aceitar</button>
+            <button class="btn-decline" id="offerDecline">Recusar</button>
+          </div>
+        </div>
+      `;
+      $('offerAccept').addEventListener('click', acceptOffer);
+      $('offerDecline').addEventListener('click', declineOffer);
+    } else {
+      wrap.innerHTML = `<div class="offer-empty">Nenhuma proposta no momento — continue crescendo, marcas vão te notar.</div>`;
+    }
+  }
+
+  // ---------------- core loop ----------------
+  function goLive(){
+    if(state.energy < 10){
+      toast('Energia baixa demais pra ir ao vivo. Descanse um pouco antes.', 'bad');
+      return;
+    }
+    state.isLive = true;
+    state.viewers = Math.max(1, Math.round(state.followers * 0.008));
+    state.streamSeconds = 0;
+    pushChat(`<span class="system">— transmissão iniciada · tema: ${state.currentTheme.icon} ${state.currentTheme.name} —</span>`, 'system');
+    render();
+  }
+
+  function endStream(){
+    state.isLive = false;
+    const m = mult();
+    const earnedFollowers = Math.round(state.viewers * m.conversion * (0.6 + Math.random()*0.8));
+    const monetized = isMonetized();
+    let earnedMoney = monetized
+      ? Math.round(state.viewers * m.moneyPerViewer * (state.streamSeconds/12))
+      : 0;
+    let boosted = false;
+    if(monetized && state.moneyMultiplierStreams > 0){
+      earnedMoney = Math.round(earnedMoney * 1.5);
+      state.moneyMultiplierStreams--;
+      boosted = true;
+    }
+    state.followers += Math.max(0, earnedFollowers);
+    state.money += Math.max(0, earnedMoney);
+
+    if(monetized){
+      pushChat(`<span class="system">— stream encerrada: +${fmt(earnedFollowers)} seguidores, +${money(earnedMoney)} de views${boosted?' (parceria x1.5)':''} —</span>`, 'system');
+      toast(`Fim da live! +<b>${fmt(earnedFollowers)} seguidores</b> e +<b>${money(earnedMoney)}</b> em views${boosted?' <b>(x1.5 parceria)</b>':''}.`);
+    } else {
+      const falta = Math.max(0, MONETIZATION_THRESHOLD - state.followers);
+      pushChat(`<span class="system">— stream encerrada: +${fmt(earnedFollowers)} seguidores (sem monetização ainda) —</span>`, 'system');
+      toast(`Fim da live! +<b>${fmt(earnedFollowers)} seguidores</b>. Faltam ${fmt(falta)} seguidores pra monetizar.`);
+    }
+    checkTitleUp();
+    state.viewers = 0;
+    render();
+  }
+
+  let lastTitleName = 'Iniciante';
+  function checkTitleUp(){
+    const t = currentTitle();
+    if(t.name !== lastTitleName){
+      lastTitleName = t.name;
+      toast(`🎉 Novo título desbloqueado: <b>${t.name}</b>!`, 'good');
+    }
+  }
+
+  function randomChatBurst(){
+    const m = mult();
+    const roll = Math.random();
+    const subBias = state.currentTheme.key === 'chat' ? 0.06 : 0;
+    const donationBias = state.currentTheme.key === 'musica' ? 0.05 : 0;
+    if(roll < 0.09 + donationBias && state.viewers > 3){
+      const amount = Math.round(rnd(5,45) * m.themeMoneyMult);
+      const name = randomName();
+      state.money += amount;
+      pushChat(`<span class="user" style="color:${nameColor(name)}">${name}</span> doou <b style="color:var(--green)">R$ ${amount}</b> 💸`, 'donation');
+    } else if(roll < 0.16 + subBias + donationBias && state.viewers > 5){
+      const name = randomName();
+      state.followers += 1;
+      pushChat(`<span class="user" style="color:${nameColor(name)}">${name}</span> ficou de seguidor novo! 💜`, 'sub');
+    } else if(roll < 0.24 + subBias + donationBias){
+      const name = randomName();
+      const msg = trollMsgs[Math.floor(Math.random()*trollMsgs.length)];
+      pushChat(`<span class="user" style="color:#ff8a8a">${name}</span>: ${msg}`, 'troll');
+    } else {
+      const name = randomName();
+      const msg = normalMsgs[Math.floor(Math.random()*normalMsgs.length)];
+      pushChat(`<span class="user" style="color:${nameColor(name)}">${name}</span>: ${msg}`);
+    }
+  }
+
+  // ---------------- live events ----------------
+  function randomEvent(){
+    const m = mult();
+    const candidates = [
+      { weight: m.viralChance*100, cond:true, run: eventViral },
+      { weight: 4*m.techWeightMult, cond:true, run: eventTechIssue },
+      { weight: 3, cond: state.followers > 20, run: eventRaid },
+      { weight: 1.5 + state.equip.agent*0.5, cond: isMonetized(), run: eventSponsor },
+      { weight: 2, cond: state.money > 50, run: eventChargeback },
+      { weight: 2*m.techWeightMult, cond:true, run: eventMishap },
+      { weight: 1.2, cond: state.followers > 50, run: eventViralPost },
+      { weight: 1, cond: state.followers >= 200, run: eventCollab },
+      { weight: state.currentTheme.key==='musica' ? 3.5 : 2, cond:true, run: eventBitsRain },
+      { weight: 1.5, cond: state.equip.social>0 || state.equip.pr>0, run: eventStaffMishap },
+      { weight: 1.3, cond: state.equip.pr>0, run: eventStaffWin },
+      { weight: state.currentTheme.key==='culinaria' ? 2.6 : 1.3, cond: state.equip.merch>0, run: eventMerchSpike },
+    ];
+    const nothingWeight = 100;
+    const eligible = candidates.filter(c=>c.cond);
+    const totalWeight = eligible.reduce((s,c)=>s+c.weight,0) + nothingWeight;
+    let r = Math.random()*totalWeight;
+    for(const c of eligible){
+      if(r < c.weight){ c.run(); return; }
+      r -= c.weight;
+    }
+  }
+
+  function eventViral(){
+    const gain = Math.round(state.viewers * rnd(2,5)) + 10;
+    state.viewers += gain;
+    pushChat(`<span class="system">🚀 Seu clipe viralizou! +${fmt(gain)} viewers de repente</span>`, 'event-good');
+    toast(`🚀 <b>Clipe viral!</b> Sua live ganhou ${fmt(gain)} viewers de uma vez.`, 'good');
+  }
+  function eventTechIssue(){
+    const drop = Math.round(state.viewers * 0.25) + 2;
+    state.viewers = Math.max(0, state.viewers - drop);
+    pushChat('<span class="system">⚠️ Problemas técnicos derrubaram parte da audiência</span>', 'event-bad');
+  }
+  function eventRaid(){
+    const gain = Math.round(rnd(5,20));
+    state.viewers += gain;
+    state.followers += Math.round(gain*0.3);
+    pushChat(`<span class="system">📡 Você recebeu uma raid! +${fmt(gain)} viewers</span>`, 'event-good');
+  }
+  function eventSponsor(){
+    const base = Math.round(rnd(150,600));
+    const amount = Math.round(base * mult().sponsorMult);
+    state.money += amount;
+    pushChat(`<span class="system">🤝 Uma marca fechou patrocínio espontâneo com você: +${money(amount)}</span>`, 'event-good');
+    toast(`🤝 <b>Patrocínio fechado!</b> Uma marca pagou ${money(amount)} pela divulgação.`, 'good');
+  }
+  function eventChargeback(){
+    const amount = Math.round(rnd(10,40));
+    state.money = Math.max(0, state.money - amount);
+    pushChat(`<span class="system">💳 Uma doação foi estornada: -${money(amount)}</span>`, 'event-bad');
+  }
+  function eventMishap(){
+    const energyLoss = Math.round(rnd(5,10));
+    state.energy = Math.max(0, state.energy - energyLoss);
+    const options = [
+      'Você deixou o microfone aberto e falou besteira sem querer 😳',
+      'Caiu a internet por uns segundos e você surtou',
+      'Derrubou café no teclado no meio da live',
+      'Esqueceu a câmera de fundo ligada mostrando o quarto bagunçado'
+    ];
+    const msg = options[Math.floor(Math.random()*options.length)];
+    pushChat(`<span class="system">😬 ${msg}</span>`, 'event-bad');
+  }
+  function eventViralPost(){
+    const gain = Math.round(state.viewers * rnd(0.4,0.9)) + Math.round(rnd(5,15));
+    state.followers += gain;
+    pushChat(`<span class="system">📱 Um print da sua live viralizou no X/Twitter: +${fmt(gain)} seguidores</span>`, 'event-good');
+    toast(`📱 <b>Viralizou nas redes!</b> +${fmt(gain)} seguidores novos.`, 'good');
+  }
+  function eventCollab(){
+    const viewerGain = Math.round(state.viewers * 0.5) + 20;
+    const followerGain = Math.round(viewerGain * 0.15);
+    state.viewers += viewerGain;
+    state.followers += followerGain;
+    pushChat(`<span class="system">🎮 Colab surpresa com outro streamer! +${fmt(viewerGain)} viewers, +${fmt(followerGain)} seguidores</span>`, 'event-good');
+    toast(`🎮 <b>Colab rolou ao vivo!</b> A audiência dele te conheceu.`, 'good');
+  }
+  function eventBitsRain(){
+    const amount = Math.round(rnd(20,100) * mult().themeMoneyMult);
+    state.money += amount;
+    pushChat(`<span class="system">🌧️ Chuva de doações no chat: +${money(amount)}</span>`, 'event-good');
+  }
+  function eventStaffMishap(){
+    const loss = Math.round(rnd(15,60));
+    state.money = Math.max(0, state.money - loss);
+    pushChat(`<span class="system">📉 Sua equipe cometeu um erro na gestão das redes: -${money(loss)}</span>`, 'event-bad');
+  }
+  function eventStaffWin(){
+    const gain = Math.round(rnd(10,40) * (1 + state.equip.pr*0.3));
+    state.followers += gain;
+    pushChat(`<span class="system">🗞️ Sua assessoria emplacou uma matéria sobre você: +${fmt(gain)} seguidores</span>`, 'event-good');
+    toast(`🗞️ <b>Matéria na mídia!</b> +${fmt(gain)} seguidores novos.`, 'good');
+  }
+  function eventMerchSpike(){
+    const amount = Math.round(rnd(30,90) * (1 + state.equip.merch*0.5) * (1 + state.followers*0.0003) * mult().themeMoneyMult);
+    state.money += amount;
+    pushChat(`<span class="system">👕 Sua linha de roupa vendeu muito hoje: +${money(amount)}</span>`, 'event-good');
+  }
+
+  // ---------------- passive income (empire) ----------------
+  function applyPassiveIncome(){
+    const m = mult();
+    if(m.passiveMoneyPerTick > 0){
+      state.money += m.passiveMoneyPerTick;
+    }
+    if(m.passiveFollowerPerTick > 0){
+      state.followerAccum += m.passiveFollowerPerTick;
+      if(state.followerAccum >= 1){
+        const gain = Math.floor(state.followerAccum);
+        state.followers += gain;
+        state.followerAccum -= gain;
+        checkTitleUp();
+      }
+    }
+  }
+
+  function tick(){
+    tickOffers();
+    applyPassiveIncome();
+    if(state.rechargeCooldown > 0) state.rechargeCooldown--;
+
+    if(!state.isLive){
+      const regen = 1.2 + state.equip.drink*0.6;
+      state.energy = Math.min(state.maxEnergy, state.energy + regen);
+      render();
+      return;
+    }
+    const m = mult();
+    state.streamSeconds++;
+    state.energy = Math.max(0, state.energy - 1.1*m.energyDrain);
+
+    const growth = Math.round(rnd(0,1.6) * m.viewerGrowth + Math.sqrt(state.followers)*0.06);
+    const churnRate = state.followers < MONETIZATION_THRESHOLD ? 0.06 : 0.03;
+    const churn = Math.round(state.viewers * churnRate * Math.random());
+    state.viewers = Math.max(0, state.viewers + growth - churn);
+
+    if(Math.random() < 0.7) randomChatBurst();
+    randomEvent();
+
+    if(state.energy <= 0){
+      pushChat('<span class="system">— você ficou sem energia e precisou encerrar —</span>', 'system');
+      endStream();
+    }
+    render();
+  }
+
+  $('goLiveBtn').addEventListener('click', ()=>{
+    if(state.isLive) endStream(); else goLive();
+  });
+
+  $('interactBtn').addEventListener('click', ()=>{
+    if(!state.isLive || state.energy < 5) return;
+    state.energy -= 5;
+    const m = mult();
+    const boost = Math.round(rnd(3,9) * m.viewerGrowth);
+    state.viewers += boost;
+    pushChat('<span class="system">Você interagiu com o chat — a galera gostou 👋</span>', 'system');
+    if(Math.random() < 0.2){
+      const bonus = Math.round(rnd(2,12) * m.themeMoneyMult);
+      state.money += bonus;
+      pushChat(`<span class="system">Alguém apareceu com uma doação de agradecimento: +${money(bonus)}</span>`, 'system');
+    }
+    render();
+  });
+
+  setInterval(tick, 1000);
+  render();
+})();
+</script>
+</body>
+</html>
